@@ -1,0 +1,9 @@
+day: 4
+date: 2026-12-03
+title: Picture title sentinel
+summary: Picture summary sentinel
+kind: article
+status: ready
+door:
+  icon: lightbulb
+  category: Picture category sentinel

@@ -1,0 +1,430 @@
+{
+ "id": "advent-2026-day-01-kde-domov-muj",
+ "title": "Kde domov můj – Czech national anthem (song text, annotated)",
+ "timestamp": "2026-11-27T18:00:00.000Z",
+ "sourceText": "Kde domov můj, kde domov můj?\nVoda hučí po lučinách,\nbory šumí po skalinách,\nv sadě skví se jara květ,\nzemský ráj to na pohled!\nA to je ta krásná země,\nzemě česká, domov můj,\nzemě česká, domov můj.",
+ "sourceLang": "Czech",
+ "targetLang": "English",
+ "annotation": {
+  "textType": "poem",
+  "stanzas": [
+   {
+    "lines": [
+     {
+      "idiomaticTranslation": "Where is my home, where is my home?",
+      "words": [
+       {
+        "original": "Kde",
+        "translation": "where",
+        "grammar": "Adv: interrogative (can also be read as relative: 'where my home is')",
+        "startTime": 0.0,
+        "endTime": 0.46
+       },
+       {
+        "original": "domov",
+        "translation": "home",
+        "grammar": "Noun: Nom, Masc inanimate, Sg (domov = home as a place you belong; dům = house)",
+        "startTime": 0.46,
+        "endTime": 1.06
+       },
+       {
+        "original": "můj",
+        "translation": "my",
+        "grammar": "Poss pron: Nom, Masc, Sg; placed after the noun (poetic order; everyday Czech: můj domov)",
+        "startTime": 1.06,
+        "endTime": 1.52
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       },
+       {
+        "original": "kde",
+        "translation": "where",
+        "grammar": "Adv: interrogative (or relative)",
+        "startTime": 2.04,
+        "endTime": 2.2
+       },
+       {
+        "original": "domov",
+        "translation": "home",
+        "grammar": "Noun: Nom, Masc inanimate, Sg (domov = home as a place you belong; dům = house)",
+        "startTime": 2.2,
+        "endTime": 2.84
+       },
+       {
+        "original": "můj",
+        "translation": "my",
+        "grammar": "Poss pron: Nom, Masc, Sg; placed after the noun (poetic order; everyday Czech: můj domov)",
+        "startTime": 2.84,
+        "endTime": 3.24
+       },
+       {
+        "original": "?",
+        "translation": "?",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "Water roars across the meadows,",
+      "words": [
+       {
+        "original": "Voda",
+        "translation": "water",
+        "grammar": "Noun: Nom, Fem, Sg",
+        "startTime": 4.42,
+        "endTime": 5.04
+       },
+       {
+        "original": "hučí",
+        "translation": "roars",
+        "grammar": "V: Pres, Ind, 3rd, Sg (hučet, impf.; a loud, steady sound)",
+        "startTime": 5.04,
+        "endTime": 5.66
+       },
+       {
+        "original": "po",
+        "translation": "over, across",
+        "grammar": "Prep + Loc: all over an area",
+        "startTime": 5.66,
+        "endTime": 5.96
+       },
+       {
+        "original": "lučinách",
+        "translation": "meadows",
+        "grammar": "Noun: Loc, Fem, Pl (lučina, poetic for louka)",
+        "startTime": 5.96,
+        "endTime": 6.66
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "pine woods rustle on the crags,",
+      "words": [
+       {
+        "original": "bory",
+        "translation": "pine woods",
+        "grammar": "Noun: Nom, Masc inanimate, Pl (bor)",
+        "startTime": 7.54,
+        "endTime": 8.02
+       },
+       {
+        "original": "šumí",
+        "translation": "rustle, murmur",
+        "grammar": "V: Pres, Ind, 3rd, Pl (šumět, impf.)",
+        "startTime": 8.02,
+        "endTime": 8.64
+       },
+       {
+        "original": "po",
+        "translation": "over, across",
+        "grammar": "Prep + Loc: all over an area",
+        "startTime": 8.64,
+        "endTime": 8.86
+       },
+       {
+        "original": "skalinách",
+        "translation": "crags, rocks",
+        "grammar": "Noun: Loc, Fem, Pl (skalina, poetic; cf. skála = rock)",
+        "startTime": 8.86,
+        "endTime": 9.56
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "in the orchard the spring blossom shines,",
+      "words": [
+       {
+        "original": "v",
+        "translation": "in",
+        "grammar": "Prep + Loc",
+        "startTime": 10.49,
+        "endTime": 10.75
+       },
+       {
+        "original": "sadě",
+        "translation": "orchard",
+        "grammar": "Noun: Loc, Masc inanimate, Sg (sad)",
+        "startTime": 10.75,
+        "endTime": 11.39
+       },
+       {
+        "original": "skví",
+        "translation": "shines, gleams",
+        "grammar": "V: Pres, Ind, 3rd, Sg (skvít se, literary, impf.)",
+        "startTime": 11.39,
+        "endTime": 12.01
+       },
+       {
+        "original": "se",
+        "translation": "(part of skví se)",
+        "grammar": "Refl clitic: belongs to the verb skvít se; no separate English word",
+        "startTime": 12.01,
+        "endTime": 12.23
+       },
+       {
+        "original": "jara",
+        "translation": "of spring",
+        "grammar": "Noun: Gen, Neut, Sg (jaro); genitive placed before its noun (poetic order)",
+        "startTime": 12.23,
+        "endTime": 12.49
+       },
+       {
+        "original": "květ",
+        "translation": "blossom",
+        "grammar": "Noun: Nom, Masc inanimate, Sg",
+        "startTime": 12.49,
+        "endTime": 13.13
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "it looks like paradise on earth!",
+      "words": [
+       {
+        "original": "zemský",
+        "translation": "earthly",
+        "grammar": "Adj: Nom, Masc, Sg (from země)",
+        "startTime": 14.21,
+        "endTime": 14.91
+       },
+       {
+        "original": "ráj",
+        "translation": "paradise",
+        "grammar": "Noun: Nom, Masc inanimate, Sg",
+        "startTime": 14.91,
+        "endTime": 15.45
+       },
+       {
+        "original": "to",
+        "translation": "it, that",
+        "grammar": "Dem pron: Nom, Neut, Sg; the verb je (is) is left out of the sentence",
+        "startTime": 15.45,
+        "endTime": 15.81
+       },
+       {
+        "original": "na",
+        "translation": "to (the eye)",
+        "grammar": "Prep + Acc; part of the expression na pohled",
+        "startTime": 15.81,
+        "endTime": 16.01
+       },
+       {
+        "original": "pohled",
+        "translation": "look, sight",
+        "grammar": "Noun: Acc, Masc inanimate, Sg; na pohled = to the eye, in appearance (how something looks)",
+        "startTime": 16.01,
+        "endTime": 16.41
+       },
+       {
+        "original": "!",
+        "translation": "!",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "And that is the beautiful land,",
+      "words": [
+       {
+        "original": "A",
+        "translation": "and",
+        "grammar": "Conj",
+        "startTime": 17.25,
+        "endTime": 17.71
+       },
+       {
+        "original": "to",
+        "translation": "that",
+        "grammar": "Dem pron: Nom, Neut, Sg",
+        "startTime": 17.71,
+        "endTime": 18.17
+       },
+       {
+        "original": "je",
+        "translation": "is",
+        "grammar": "V: Pres, Ind, 3rd, Sg (být)",
+        "startTime": 18.17,
+        "endTime": 18.45
+       },
+       {
+        "original": "ta",
+        "translation": "the, that",
+        "grammar": "Dem pron: Nom, Fem, Sg; works like 'the' here",
+        "startTime": 18.45,
+        "endTime": 18.61
+       },
+       {
+        "original": "krásná",
+        "translation": "beautiful",
+        "grammar": "Adj: Nom, Fem, Sg",
+        "startTime": 18.61,
+        "endTime": 19.49
+       },
+       {
+        "original": "země",
+        "translation": "land",
+        "grammar": "Noun: Nom, Fem, Sg (also 'earth, ground, country')",
+        "startTime": 19.49,
+        "endTime": 19.95
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "the Czech land, my home,",
+      "words": [
+       {
+        "original": "země",
+        "translation": "land",
+        "grammar": "Noun: Nom, Fem, Sg (also 'earth, ground, country')",
+        "startTime": 20.9,
+        "endTime": 21.46
+       },
+       {
+        "original": "česká",
+        "translation": "Czech",
+        "grammar": "Adj: Nom, Fem, Sg; placed after the noun (poetic order; everyday Czech: česká země)",
+        "startTime": 21.46,
+        "endTime": 22.14
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       },
+       {
+        "original": "domov",
+        "translation": "home",
+        "grammar": "Noun: Nom, Masc inanimate, Sg (domov = home as a place you belong; dům = house)",
+        "startTime": 22.3,
+        "endTime": 22.88
+       },
+       {
+        "original": "můj",
+        "translation": "my",
+        "grammar": "Poss pron: Nom, Masc, Sg; placed after the noun (poetic order; everyday Czech: můj domov)",
+        "startTime": 22.88,
+        "endTime": 23.22
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       }
+      ]
+     },
+     {
+      "idiomaticTranslation": "the Czech land, my home.",
+      "words": [
+       {
+        "original": "země",
+        "translation": "land",
+        "grammar": "Noun: Nom, Fem, Sg (also 'earth, ground, country')",
+        "startTime": 24.26,
+        "endTime": 24.82
+       },
+       {
+        "original": "česká",
+        "translation": "Czech",
+        "grammar": "Adj: Nom, Fem, Sg; placed after the noun (poetic order; everyday Czech: česká země)",
+        "startTime": 24.82,
+        "endTime": 25.5
+       },
+       {
+        "original": ",",
+        "translation": ",",
+        "grammar": "Punct"
+       },
+       {
+        "original": "domov",
+        "translation": "home",
+        "grammar": "Noun: Nom, Masc inanimate, Sg (domov = home as a place you belong; dům = house)",
+        "startTime": 25.66,
+        "endTime": 26.24
+       },
+       {
+        "original": "můj",
+        "translation": "my",
+        "grammar": "Poss pron: Nom, Masc, Sg; placed after the noun (poetic order; everyday Czech: můj domov)",
+        "startTime": 26.24,
+        "endTime": 26.58
+       },
+       {
+        "original": ".",
+        "translation": ".",
+        "grammar": "Punct"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "slideshowData": {
+  "youtubeUrl": "",
+  "timecodes": [
+   {
+    "itemId": "s1-l1",
+    "startTime": 0.0,
+    "endTime": 3.82
+   },
+   {
+    "itemId": "s1-l2",
+    "startTime": 4.42,
+    "endTime": 6.94
+   },
+   {
+    "itemId": "s1-l3",
+    "startTime": 7.54,
+    "endTime": 9.89
+   },
+   {
+    "itemId": "s1-l4",
+    "startTime": 10.49,
+    "endTime": 13.61
+   },
+   {
+    "itemId": "s1-l5",
+    "startTime": 14.21,
+    "endTime": 16.65
+   },
+   {
+    "itemId": "s1-l6",
+    "startTime": 17.25,
+    "endTime": 20.3
+   },
+   {
+    "itemId": "s1-l7",
+    "startTime": 20.9,
+    "endTime": 23.66
+   },
+   {
+    "itemId": "s1-l8",
+    "startTime": 24.26,
+    "endTime": 27.16
+   }
+  ]
+ }
+}

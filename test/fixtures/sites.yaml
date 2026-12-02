@@ -1,0 +1,14 @@
+sites:
+  - hosts: [songs.example.test, www.songs.example.test]
+    title: Song calendars
+    calendars: [sample-calendar]
+    slugs:
+      sample-calendar: "2026"
+  - hosts: [clocks.example.test]
+    title: Clock calendars
+    calendars: [dst-calendar]
+    slugs:
+      dst-calendar: "2026"
+default:
+  title: Advent calendars
+  calendars: all

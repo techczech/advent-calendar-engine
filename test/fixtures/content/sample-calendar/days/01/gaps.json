@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {
+      "line": 1,
+      "gaps": [
+        { "word": "sníh", "index": 0, "options": ["Sníh", "Déšť", "Mráz"], "hint": "snow" },
+        { "word": "padá", "index": 1, "options": ["padá", "taje", "mizí"] }
+      ]
+    }
+  ]
+}

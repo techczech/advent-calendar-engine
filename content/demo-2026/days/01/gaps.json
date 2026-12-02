@@ -1,0 +1,154 @@
+{
+ "lines": [
+  {
+   "line": 1,
+   "gaps": [
+    {
+     "word": "domov",
+     "index": 1,
+     "options": [
+      "domovem",
+      "domova",
+      "domovy",
+      "domov"
+     ],
+     "hint": "home"
+    }
+   ]
+  },
+  {
+   "line": 2,
+   "gaps": [
+    {
+     "word": "hučí",
+     "index": 1,
+     "options": [
+      "hučí",
+      "hučíš",
+      "hučím",
+      "hučíte"
+     ],
+     "hint": "roars (of water)"
+    }
+   ]
+  },
+  {
+   "line": 3,
+   "gaps": [
+    {
+     "word": "skalinách",
+     "index": 3,
+     "options": [
+      "skalinám",
+      "skalinami",
+      "skalinou",
+      "skalinách"
+     ],
+     "hint": "crags (poetic; everyday: skály)"
+    }
+   ]
+  },
+  {
+   "line": 4,
+   "gaps": [
+    {
+     "word": "skví",
+     "index": 2,
+     "options": [
+      "skvím",
+      "skví",
+      "skvíš",
+      "skvíte"
+     ],
+     "hint": "shines (literary, with se)"
+    },
+    {
+     "word": "jara",
+     "index": 4,
+     "options": [
+      "jarem",
+      "jaru",
+      "jara",
+      "jaro"
+     ],
+     "hint": "of spring"
+    }
+   ]
+  },
+  {
+   "line": 5,
+   "gaps": [
+    {
+     "word": "ráj",
+     "index": 1,
+     "options": [
+      "ráj",
+      "rájů",
+      "ráje",
+      "rájem"
+     ],
+     "hint": "paradise"
+    }
+   ]
+  },
+  {
+   "line": 6,
+   "gaps": [
+    {
+     "word": "krásná",
+     "index": 4,
+     "options": [
+      "krásné",
+      "krásný",
+      "krásná",
+      "krásnou"
+     ],
+     "hint": "beautiful"
+    },
+    {
+     "word": "země",
+     "index": 5,
+     "options": [
+      "zemím",
+      "zemí",
+      "země",
+      "zemi"
+     ],
+     "hint": "land"
+    }
+   ]
+  },
+  {
+   "line": 7,
+   "gaps": [
+    {
+     "word": "česká",
+     "index": 1,
+     "options": [
+      "český",
+      "českých",
+      "českou",
+      "česká"
+     ],
+     "hint": "Czech"
+    }
+   ]
+  },
+  {
+   "line": 8,
+   "gaps": [
+    {
+     "word": "můj",
+     "index": 3,
+     "options": [
+      "mého",
+      "můj",
+      "mému",
+      "moje"
+     ],
+     "hint": "my"
+    }
+   ]
+  }
+ ]
+}

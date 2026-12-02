@@ -1,0 +1,29 @@
+{
+  "name": "advent-calendar-engine",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12 <23"
+  },
+  "scripts": {
+    "build": "ADVENT_INCLUDE_DRAFTS=0 node scripts/build.mjs",
+    "build:preview": "ADVENT_INCLUDE_DRAFTS=1 node scripts/build.mjs",
+    "deploy": "npm run build && node scripts/assert-production-build.mjs && wrangler deploy",
+    "deploy:preview": "npm run build:preview && wrangler deploy --env preview",
+    "check": "tsc --noEmit",
+    "dev": "npm run build && wrangler dev --local",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "image-size": "2.1.0",
+    "lucide-static": "0.469.0",
+    "marked": "18.2.1",
+    "playwright-core": "1.58.1",
+    "sanitize-html": "2.18.2",
+    "saxes": "6.0.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1",
+    "wrangler": "4.165.0",
+    "yaml": "2.9.1"
+  }
+}

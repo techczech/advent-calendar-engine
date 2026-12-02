@@ -1,0 +1,55 @@
+day: 1
+date: 2026-12-01
+title: "Kde domov můj"
+subtitle: "Josef Kajetán Tyl (words) and František Škroup (music), 1834"
+summary: "The Czech national anthem: eight lines to learn by heart."
+kind: song
+status: ready
+door:
+  icon: music
+  category: "Anthem"
+media:
+  youtube:
+    id: e12rGRO4JuA
+    start: 10
+  audio: audio.mp3
+  timing: audio
+  duration: "0:27"
+rights:
+  - item: youtube
+    basis: embed
+    note: "The Czech Government's 2008 recording, sung by Kateřina Kněžíková with the National Theatre Orchestra under Jiří Bělohlávek (matched by waveform), in an upload on Ian Berwick's YouTube channel (24 Dec 2016) chosen by Dominik; not an official upload. Embedded, not copied."
+  - item: audio.mp3
+    basis: own
+    note: "Generated spoken reading, line by line with 0.6 s gaps: OpenAI gpt-4o-mini-tts-2025-12-15, voice marin. Words and music are public domain (Tyl d. 1856, Škroup d. 1862)."
+links:
+  - title: "Kde domov můj on English Wikipedia"
+    url: "https://en.wikipedia.org/wiki/Kde_domov_m%C5%AFj"
+  - title: "Česká hymna on Czech Wikipedia"
+    url: "https://cs.wikipedia.org/wiki/%C4%8Cesk%C3%A1_hymna"
+  - title: "The Czech Republic's National Anthem Down the Ages (Office of the Government, 2008, PDF)"
+    url: "https://vlada.gov.cz/assets/urad-vlady/vydavatelstvi/vydane-publikace/Hymna.pdf"
+  - title: "Act 3/1993 Coll. on the state symbols"
+    url: "https://www.zakonyprolidi.cz/cs/1993-3"
+  - title: "Instrumental version: Moravia Brass Band, Czech Radio Brno (YouTube)"
+    url: "https://www.youtube.com/watch?v=mQZ6vsLMqzs"
+tags: [anthem, landscape, home, 19th century]
+images:
+  - file: "images/josef-kajetan-tyl-portrait.jpg"
+    alt: "A black-and-white drawn portrait of Josef Kajetán Tyl in a dark coat."
+    caption: "This portrait of the anthem’s lyricist Josef Kajetán Tyl appeared in České album in 1890 or 1891."
+    credit: "Jan Vilímek (1860–1938)"
+    licence: "Creative Commons Public Domain Mark 1.0"
+    source_url: "https://commons.wikimedia.org/wiki/File:Josef_Kajetan_Tyl_%E2%80%93_Jan_Vil%C3%ADmek_%E2%80%93_%C4%8Cesk%C3%A9_album.jpg"
+  - file: "images/frantisek-skroup-portrait.jpg"
+    alt: "A painted portrait of František Škroup in a dark jacket and black cravat."
+    caption: "Antonín Machek painted this portrait of the anthem’s composer František Škroup in 1840."
+    credit: "Dobroš"
+    licence: "This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license."
+    source_url: "https://commons.wikimedia.org/wiki/File:Franti%C5%A1ek_%C5%A0kroup.jpg"
+  - file: "images/estates-theatre-prague.jpg"
+    alt: "Closely spaced rows of empty seats fill the frame."
+    caption: "This 2008 photograph shows the auditorium of Prague’s Estates Theatre, where Fidlovačka opened in 1834."
+    credit: "© Jorge Royan / http://www.royan.com.ar"
+    licence: "This file is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported license."
+    source_url: "https://commons.wikimedia.org/wiki/File:Narodni_Divadlo%2C_Estates_Theater%2C_Prague_-_8638.jpg"

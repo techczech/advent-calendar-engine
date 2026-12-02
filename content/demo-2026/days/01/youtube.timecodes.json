@@ -1,0 +1,10 @@
+[
+  {"itemId": "s1-l1", "startTime": 13.1, "endTime": 23.2},
+  {"itemId": "s1-l2", "startTime": 24.3, "endTime": 31.4},
+  {"itemId": "s1-l3", "startTime": 31.9, "endTime": 39.6},
+  {"itemId": "s1-l4", "startTime": 40.3, "endTime": 46.6},
+  {"itemId": "s1-l5", "startTime": 47.9, "endTime": 54.6},
+  {"itemId": "s1-l6", "startTime": 55.7, "endTime": 63.4},
+  {"itemId": "s1-l7", "startTime": 63.7, "endTime": 71.6},
+  {"itemId": "s1-l8", "startTime": 71.8, "endTime": 78.1}
+]

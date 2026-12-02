@@ -1,0 +1,137 @@
+{
+ "items": [
+  {
+   "cz": "domov",
+   "en": "home (the place where you belong)",
+   "pos": "noun, m",
+   "form": "domov",
+   "line": 1,
+   "note": "dům = house; doma = at home"
+  },
+  {
+   "cz": "můj",
+   "en": "my",
+   "pos": "pronoun, possessive",
+   "form": "můj",
+   "line": 1,
+   "note": "after the noun in songs: domov můj; everyday Czech: můj domov"
+  },
+  {
+   "cz": "voda",
+   "en": "water",
+   "pos": "noun, f",
+   "form": "Voda",
+   "line": 2
+  },
+  {
+   "cz": "hučet",
+   "en": "to roar (of water)",
+   "pos": "verb, impf",
+   "form": "hučí",
+   "line": 2
+  },
+  {
+   "cz": "lučina",
+   "en": "meadow (poetic; everyday: louka)",
+   "pos": "noun, f",
+   "form": "po lučinách",
+   "line": 2,
+   "note": "po + locative = all over an area"
+  },
+  {
+   "cz": "bor",
+   "en": "pine wood",
+   "pos": "noun, m",
+   "form": "bory",
+   "line": 3
+  },
+  {
+   "cz": "šumět",
+   "en": "to rustle, to murmur (of trees)",
+   "pos": "verb, impf",
+   "form": "šumí",
+   "line": 3
+  },
+  {
+   "cz": "skalina",
+   "en": "crag, rock (poetic; everyday: skála)",
+   "pos": "noun, f",
+   "form": "po skalinách",
+   "line": 3
+  },
+  {
+   "cz": "sad",
+   "en": "orchard",
+   "pos": "noun, m",
+   "form": "v sadě",
+   "line": 4
+  },
+  {
+   "cz": "skvít se",
+   "en": "to shine, to gleam (literary; everyday: zářit)",
+   "pos": "verb, impf",
+   "form": "skví se",
+   "line": 4
+  },
+  {
+   "cz": "jaro",
+   "en": "spring (the season)",
+   "pos": "noun, n",
+   "form": "jara",
+   "line": 4,
+   "note": "jara květ = the blossom of spring"
+  },
+  {
+   "cz": "květ",
+   "en": "blossom",
+   "pos": "noun, m",
+   "form": "květ",
+   "line": 4
+  },
+  {
+   "cz": "zemský",
+   "en": "earthly",
+   "pos": "adj",
+   "form": "zemský",
+   "line": 5,
+   "note": "from země"
+  },
+  {
+   "cz": "ráj",
+   "en": "paradise",
+   "pos": "noun, m",
+   "form": "ráj",
+   "line": 5
+  },
+  {
+   "cz": "pohled",
+   "en": "look, sight",
+   "pos": "noun, m",
+   "form": "na pohled",
+   "line": 5,
+   "note": "na pohled = to the eye, in appearance"
+  },
+  {
+   "cz": "krásný",
+   "en": "beautiful",
+   "pos": "adj",
+   "form": "krásná",
+   "line": 6
+  },
+  {
+   "cz": "země",
+   "en": "land, country (also earth, ground)",
+   "pos": "noun, f",
+   "form": "země",
+   "line": 6
+  },
+  {
+   "cz": "český",
+   "en": "Czech",
+   "pos": "adj",
+   "form": "česká",
+   "line": 7,
+   "note": "after the noun in songs: země česká; everyday Czech: česká země"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+day: 1
+date: 2026-12-01
+title: Winter Song
+summary: The first door has an audio song.
+status: ready
+media:
+  youtube:
+    id: M7lc1UVf-VE
+  audio: audio.mp3
+rights:
+  - item: youtube
+    basis: embed
+    note: YouTube API documentation example.
+  - item: audio.mp3
+    basis: own
+    note: Generated fixture audio.

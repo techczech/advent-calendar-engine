@@ -1,0 +1,11 @@
+id: long-calendar
+title: Longer Advent
+title_local: Delší advent
+language: en
+reader_language: en
+start: 2026-11-30
+days: 25
+timezone: Europe/London
+kind_default: article
+palette: ai
+scene: town-square

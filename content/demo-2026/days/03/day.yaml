@@ -1,0 +1,28 @@
+day: 3
+date: 2026-12-03
+title: A captioned video
+summary: A short fixture clip with a caption and two chapter markers.
+door:
+  icon: lightbulb
+  category: Video demo
+kind: video
+status: ready
+media:
+  video: lantern.mp4
+  captions: video.en.vtt
+  poster: poster.jpg
+  chapters:
+    - title: Start of the clip
+      start: 0
+    - title: Second chapter
+      start: 0.12
+rights:
+  - item: lantern.mp4
+    basis: own
+    note: Generated fixture video.
+  - item: video.en.vtt
+    basis: own
+    note: Generated fixture captions.
+  - item: poster.jpg
+    basis: own
+    note: Generated fixture poster.

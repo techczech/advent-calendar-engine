@@ -1,0 +1,42 @@
+{
+  "id": "fixture-song",
+  "title": "Fixture",
+  "timestamp": "2026-11-27T12:00:00Z",
+  "sourceText": "Sníh padá.",
+  "sourceLang": "cs",
+  "targetLang": "en",
+  "annotation": {
+    "textType": "poem",
+    "stanzas": [
+      {
+        "lines": [
+          {
+            "words": [
+              {
+                "original": "Sníh",
+                "translation": "snow",
+                "grammar": "subject"
+              },
+              {
+                "original": "padá.",
+                "translation": "falls",
+                "grammar": "verb"
+              }
+            ],
+            "idiomaticTranslation": "Snow is falling."
+          },
+          {
+            "words": [
+              {
+                "original": "Dál.",
+                "translation": "on",
+                "grammar": "adverb"
+              }
+            ],
+            "idiomaticTranslation": "It goes on."
+          }
+        ]
+      }
+    ]
+  }
+}

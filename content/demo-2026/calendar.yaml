@@ -1,0 +1,13 @@
+id: demo-2026
+title: Three Advent doors
+title_local: Tři adventní okénka
+language: cs
+reader_language: en
+ui_languages: [en, cs]
+start: 2026-12-01
+days: 3
+timezone: Europe/London
+kind_default: article
+palette: songs
+description: A song, an article and a captioned video in three Advent doors.
+credits: "Song glosses and notes by Dominik Lukeš."

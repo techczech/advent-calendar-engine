@@ -1,0 +1,9 @@
+id: sample-calendar
+title: Sample Advent
+language: cs
+reader_language: en
+start: 2026-12-01
+days: 24
+timezone: Europe/London
+kind_default: song
+description: Fixture calendar for the date gate.

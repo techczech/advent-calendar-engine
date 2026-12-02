@@ -1,0 +1,6 @@
+sites: []
+default:
+  title: Advent Calendar Engine
+  calendars: [demo-2026]
+  slugs:
+    demo-2026: "2026"

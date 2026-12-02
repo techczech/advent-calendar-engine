@@ -1,0 +1,28 @@
+day: 3
+date: 2026-12-03
+title: Future Lantern
+summary: Future Lantern summary sentinel.
+door:
+  icon: lightbulb
+  category: Future Category Sentinel
+kind: video
+status: ready
+media:
+  video: lantern.mp4
+  captions: video.en.vtt
+  poster: poster.jpg
+  chapters:
+    - title: Lighting the lantern
+      start: 0
+    - title: A brighter lantern
+      start: 0.12
+rights:
+  - item: lantern.mp4
+    basis: own
+    note: Generated fixture video.
+  - item: video.en.vtt
+    basis: own
+    note: Generated fixture captions.
+  - item: poster.jpg
+    basis: own
+    note: Generated fixture poster.
