@@ -58,7 +58,7 @@ function fragmentMediaPaths(html: string, id: string, day: number, destination: 
   const source = dayPath(id, day);
   if (destination === source) return html;
   // Built fragments are shared by all hosts. Change the generated day media attributes at render time.
-  return html.replace(new RegExp(`( (?:src|href|poster)=")${source}`, "g"), `$1${destination}`);
+  return html.replace(new RegExp(`( (?:src|href|poster|data-caption-words)=")${source}`, "g"), `$1${destination}`);
 }
 
 export async function handleRequest(request: Request, env: Env, now: Date): Promise<Response> {

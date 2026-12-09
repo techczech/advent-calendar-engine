@@ -95,13 +95,13 @@ beforeAll(async () => {
   worker = await start("fixture", fixtureDist);
 }, 45_000);
 
+// The shared Workers are not stopped here. Wrangler's unstable_dev stop()
+// can block the event loop for over a minute once several local Workers have
+// run (seen with wrangler 4.165), which timed out the file after every test had
+// passed. The vitest fork exits after the file and its workerd children exit
+// with it.
 afterAll(async () => {
-  try {
-    await Promise.all([worker, demoWorker, preview,
-      externalPreview, externalProduction, externalAssetsInProduction].map(server => server?.stop()));
-  } finally {
-    if (scratch) await rm(scratch, { recursive: true, force: true });
-  }
+  if (scratch) await rm(scratch, { recursive: true, force: true });
 });
 
 test("serves the open day and marks it on the front and hub", async () => {
@@ -326,6 +326,37 @@ test("serves the captioned video and its media after opening", async () => {
   expect(impossible.headers.get("content-range")).toMatch(/^bytes \*\/\d+$/);
 });
 
+test("gates video word timings with the day and rewrites their URL for year and reveal routes", async () => {
+  const file = "video.en.words.json";
+  const before = "2026-12-02T23:59:59Z";
+  const time = "2026-12-03T00:00:00Z";
+  expect((await rawResponse(year + "/3/" + file, songsHost, { time: before, method: "HEAD" })).status).toBe(404);
+  const locked = await rawResponse(year + "/3/", songsHost, { time: before });
+  expect(locked.body).not.toContain(file);
+  expect((await request(sample + "/3/" + file, before)).status).toBe(404);
+  expect((await request("/_days/sample-calendar/03/" + file, time)).status).toBe(404);
+  for (const path of [year + "/3/", year + "/reveal/3/"]) {
+    const page = await rawResponse(path, songsHost, { time });
+    expect(page.body).toContain(`data-caption-words="${path}${file}"`);
+    const data = await rawResponse(path + file, songsHost, { time });
+    expect(data.status).toBe(200);
+    expect(data.headers["content-type"]).toContain("application/json");
+    expect(JSON.parse(data.body).map(word => word.w)).toEqual(["A", "dark", "screen."]);
+  }
+});
+
+test("rejects video word timings whose first word is over 150 ms out of sync", async () => {
+  const broken = resolve(scratch, "misaligned-words");
+  await cp(fixture, broken, { recursive: true });
+  const path = resolve(broken, "sample-calendar/days/03/video.en.words.json");
+  const words = JSON.parse(await readFile(path, "utf8"));
+  Object.assign(words[0], { t: 0.16, e: 0.17 });
+  await writeFile(path, JSON.stringify(words));
+  const result = build(broken, resolve(scratch, "misaligned-words-dist"));
+  expect(result.status).toBe(1);
+  expect(result.stderr).toMatch(/video\.en\.words\.json:.*cue 1.*150 ms/);
+});
+
 test("builds authored video chapters only into the gated day", async () => {
   const after = "2026-12-03T00:00:00Z";
   const open = await (await request(sample + "/3/", after)).text();
@@ -424,6 +455,8 @@ test("serves the demo song, article and captioned video on their opening dates",
   const video = await (await get(demo + "/3/", afterMidnight)).text();
   expect(video).toContain("A captioned video");
   expect(video).toContain('src="/2026/3/video.en.vtt"');
+  expect(video).toContain('data-caption-words="/2026/3/video.en.words.json"');
+  expect((await get(demo + "/3/video.en.words.json", afterMidnight)).status).toBe(200);
   expect(await (await get(demo + "/3/video.en.vtt", afterMidnight)).text()).toContain("A dark screen.");
   expect((await get(demo + "/3/lantern.mp4", afterMidnight, { method: "HEAD" })).status).toBe(200);
 }, 30_000);
@@ -643,7 +676,7 @@ live: true
     const result = await attempt(slug, sameHost);
     expect(result.status, result.stderr).toBe(0);
   }
-});
+}, 30_000);
 
 test("the nested slug guard covers native calendars on an all-calendars host", () => {
   const all = { calendars: "all", slugs: { archive: "sample-calendar/01" } };
@@ -702,6 +735,14 @@ test("summary previews stay behind the day gate and link to the full page", asyn
   const video = await (await request(sample + "/3/?view=summary", "2026-12-03T12:00:00Z")).text();
   expect(video).toContain('<video controls preload="none" poster="/sample-calendar/3/poster.jpg"');
   expect(video).toContain("<p>The explanation appears below the captioned video.</p>");
+});
+
+test("video days carry the captions menu and the video splitter; song days carry neither", async () => {
+  const video = await (await request(sample + "/reveal/3/?lang=en")).text();
+  expect(video).toMatch(/role="separator" aria-orientation="vertical"[^>]*aria-label="Resize video"/);
+  expect(video).toMatch(/id="studio-captions-menu"[\s\S]*data-caption-mode="off"[\s\S]*data-caption-mode="on"[\s\S]*data-caption-mode="word"/);
+  const song = await (await request(sample + "/reveal/1/?lang=en")).text();
+  expect(song).not.toMatch(/data-video-splitter|studio-captions-menu/);
 });
 
 test("defaults to pictures with one door per slot and offers an explicit List view", async () => {
@@ -1454,6 +1495,118 @@ describe.skipIf(!browserShell)("browser", () => {
       await items.last().click();
       expect(await page.evaluate(() => window.fixturePlaybackRate())).toBe(1.25);
     }, { playableYoutube: true });
+  });
+
+  test("keeps the caption band below the video and remembers all caption modes", async () => {
+    await withPage(async page => {
+      const url = sample + "/reveal/3/?lang=en";
+      await page.goto(url);
+      const video = page.locator("video");
+      const captions = page.locator(".studio-captions");
+      const control = page.locator("[data-caption-state]");
+      const button = page.locator('[data-reader-action="captions"]');
+      const highlight = captions.locator(".is-reading");
+      const choose = async name => {
+        await button.click();
+        await page.getByRole("menuitemradio", { name, exact: true }).click();
+      };
+      const seek = async time => {
+        await video.evaluate((media, time) => {
+          media.currentTime = time;
+        }, time);
+      };
+      await expect.poll(() => control.textContent()).toBe("On");
+      await seek(0.02);
+      await expect.poll(() => captions.textContent()).toBe("A dark screen.");
+      const band = await captions.boundingBox();
+      const picture = await video.boundingBox();
+      const scrub = await page.locator("[data-video-seek]").boundingBox();
+      expect(band.y).toBeGreaterThanOrEqual(picture.y + picture.height);
+      expect(band.y + band.height).toBeLessThanOrEqual(scrub.y);
+      expect(band.width).toBeGreaterThan(300);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      await seek(0.22);
+      await expect.poll(() => captions.textContent()).toBe("");
+      expect((await captions.boundingBox()).height).toBe(band.height);
+      await seek(0.09);
+      await choose("Word by word");
+      await expect.poll(() => control.textContent()).toBe("Word by word");
+      await expect.poll(() => highlight.textContent({ timeout: 500 })).toBe("dark");
+      expect(await captions.textContent()).toBe("A dark screen.");
+      const wordButton = await button.boundingBox();
+      const speedButton = await page.locator("[data-reader-speed]").boundingBox();
+      expect(speedButton.y).toBe(wordButton.y);
+      await seek(0.115);
+      await expect.poll(() => highlight.count()).toBe(0);
+      await seek(0.15);
+      await expect.poll(() => highlight.textContent({ timeout: 500 })).toBe("screen.");
+      await page.reload();
+      await expect.poll(() => control.textContent()).toBe("Word by word");
+      await choose("Off");
+      expect(await control.textContent()).toBe("Off");
+      expect(await captions.isVisible()).toBe(false);
+      await page.reload();
+      await expect.poll(() => control.textContent()).toBe("Off");
+      await choose("On");
+      expect(await control.textContent()).toBe("On");
+      await page.reload();
+      await expect.poll(() => control.textContent()).toBe("On");
+    });
+  });
+
+  test("falls back to plain captions when the saved word mode cannot load the timings", async () => {
+    await withPage(async page => {
+      await page.addInitScript(() => localStorage.setItem("advent-video-captions", "word"));
+      await page.route("**/video.en.words.json", route => route.fulfill({ status: 404 }));
+      const missing = page.waitForResponse(response => response.url().endsWith("/video.en.words.json"), { timeout: 2500 });
+      await page.goto(sample + "/reveal/3/?lang=en");
+      expect((await missing).status()).toBe(404);
+      const control = page.locator("[data-caption-state]");
+      const button = page.locator('[data-reader-action="captions"]');
+      await expect.poll(() => control.textContent()).toBe("On");
+      await page.locator("video").evaluate(media => { media.currentTime = 0.02; });
+      await expect.poll(() => page.locator(".studio-captions").textContent()).toBe("A dark screen.");
+      await button.click();
+      const word = page.getByRole("menuitemradio", { name: "Word by word" });
+      await expect.poll(() => word.getAttribute("aria-disabled")).toBe("true");
+      await page.getByRole("menuitemradio", { name: "Off", exact: true }).click();
+      expect(await control.textContent()).toBe("Off");
+      await button.click();
+      await page.getByRole("menuitemradio", { name: "On", exact: true }).click();
+      expect(await control.textContent()).toBe("On");
+      expect(await page.evaluate(() => localStorage.getItem("advent-video-captions"))).toBe("on");
+    });
+  });
+
+  test("resizes the video column from the keyboard, remembers it, and lets the size preset reset it", async () => {
+    await withPage(async page => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(sample + "/reveal/3/?lang=en");
+      const splitter = page.getByRole("separator", { name: "Resize video" });
+      const column = page.locator(".studio-left");
+      const before = Number(await splitter.getAttribute("aria-valuenow"));
+      await splitter.focus();
+      await page.keyboard.press("ArrowRight");
+      expect(Number(await splitter.getAttribute("aria-valuenow"))).toBe(before + 2);
+      await page.keyboard.press("End");
+      const wide = (await column.boundingBox()).width;
+      expect(wide).toBeGreaterThan(600);
+      const reading = await page.locator("#explainer").boundingBox();
+      expect(reading.width).toBeGreaterThanOrEqual(359);
+      await page.reload();
+      expect((await column.boundingBox()).width).toBeCloseTo(wide, 0);
+      await splitter.focus();
+      await page.keyboard.press("Home");
+      expect((await column.boundingBox()).width).toBeGreaterThanOrEqual(354.5);
+      await splitter.dblclick();
+      expect(await page.evaluate(() => localStorage.getItem("advent-video-width"))).toBe("");
+      await splitter.focus();
+      await page.keyboard.press("End");
+      await page.locator("#studio-view").evaluate(panel => panel.showPopover());
+      await page.locator("[data-studio-view=video]").selectOption("small");
+      expect(await page.evaluate(() => localStorage.getItem("advent-video-width"))).toBe("");
+      expect((await column.boundingBox()).width).toBeLessThan(wide);
+    });
   });
 
   test("seeks to a video chapter, shows its current marker, and advances that marker during playback", async () => {

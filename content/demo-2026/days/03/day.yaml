@@ -1,7 +1,7 @@
 day: 3
 date: 2026-12-03
 title: A captioned video
-summary: A short fixture clip with a caption and two chapter markers.
+summary: A short generated clip with word-by-word captions and two chapter markers.
 door:
   icon: lightbulb
   category: Video demo
@@ -14,15 +14,15 @@ media:
   chapters:
     - title: Start of the clip
       start: 0
-    - title: Second chapter
-      start: 0.12
+    - title: The lantern
+      start: 4
 rights:
   - item: lantern.mp4
     basis: own
-    note: Generated fixture video.
+    note: Generated test clip with drawn shapes and tones.
   - item: video.en.vtt
     basis: own
-    note: Generated fixture captions.
+    note: Invented captions, with word timings that match the tones.
   - item: poster.jpg
     basis: own
-    note: Generated fixture poster.
+    note: A frame from the generated test clip.

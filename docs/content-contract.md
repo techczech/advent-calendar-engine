@@ -1,11 +1,11 @@
 ---
 title: Advent calendars content contract
-version: 1.8
-date: 2026-11-29
+version: 1.9
+date: 2026-12-03
 register: FOR AGENTS
 ---
 
-# Content contract, version 1.8
+# Content contract, version 1.9
 
 The build validates one folder per day and generates day pages, door previews and feed entries. The demo lives at [`content/demo-2026`](../content/demo-2026).
 
@@ -31,6 +31,7 @@ content/
         body.md
         lantern.mp4
         video.en.vtt
+        video.en.words.json
         poster.jpg
 ```
 
@@ -98,7 +99,7 @@ rights:                          # one entry per playback or door media item, re
 links:                           # optional "read more"
   - title: "Kde domov můj on Czech Wikipedia"
     url: "https://cs.wikipedia.org/wiki/%C4%8Cesk%C3%A1_hymna"
-tags: [anthem, landscape]          # optional
+tags: [anthem, landscape]          # optional; words or numbers (YAML reads 1968 as a number)
 ```
 
 ## body.md
@@ -122,8 +123,30 @@ Set `kind: video` and supply `media.video`, `media.captions` and `media.poster`.
 
 - `video.mp4`: H.264 and AAC, 720p or 1080p, under 25 MB (Cloudflare's per-file limit). The demo uses a small generated test clip.
 - `video.en.vtt`: WebVTT captions, required. A video without captions is not published.
+- `video.en.words.json`: optional word timings, described below.
 - `poster.jpg`: 1280×720, under 300 KB.
 - The text in `body.md` should carry the same explanation as the video, so a reader who cannot play it loses nothing.
+
+## Video word timings (v1.9)
+
+Name the file after the captions file, replacing `.vtt` with `.words.json`, and put it in the same day folder. The build finds it by name, so `day.yaml` needs no new field. It is served through the same day gate as the other media.
+
+```json
+[
+  { "t": 0.5, "e": 0.8, "w": "A", "cue": 0 },
+  { "t": 1.2, "e": 1.7, "w": "dark", "cue": 0 },
+  { "t": 2.1, "e": 2.8, "w": "screen.", "cue": 0 }
+]
+```
+
+- `t` and `e` are the start and end of the word in seconds on the final video clock. `cue` is the zero-based position of the cue in the WebVTT file, and `w` is the word as the cue displays it, with its punctuation.
+- Include every word of every cue. Intervals within a cue are in order, do not overlap, start before the cue ends and end within the video.
+- The first word of each cue starts within 150 ms of the cue's start. The build stops with an error if this or any rule above is broken.
+- Add the file only once the timings have been checked against the delivered video and captions. Without it the video has plain captions.
+
+## Video player
+
+The captions appear in a dark band below the picture. The captions menu offers **Off**, **On** and **Word by word**. **Word by word** marks the word being spoken and is unavailable when the day has no word timings. On wide screens, readers can drag the divider between the video and the text, or focus it and use the arrow, Home and End keys. Double-clicking the divider, or choosing a video size in the view settings, returns to the preset width. The browser remembers the caption choice, the width and the playback speed.
 
 ## Vocabulary (v1.6)
 
@@ -202,6 +225,7 @@ The optional `images` list in `day.yaml` describes illustrations for the day. Us
 - Version 1.6, 29 Nov 2026. Added optional song vocabulary with lyric links and exports.
 - Version 1.8, 1 Dec 2026. Added optional video chapters.
 - Version 1.7, 29 Nov 2026. Added optional authored gap-fill exercises for song days.
+- Version 1.9, 3 Dec 2026. Added optional word timings for video captions.
 
 ## External calendars (earlier years)
 

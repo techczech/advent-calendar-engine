@@ -2,13 +2,14 @@ import { stored } from "./preferences.js";
 import { attachStudioTabs } from "./studio-tabs.js";
 import { attachStudioView } from "./studio-view.js";
 import { attachSpeedMenu, rememberedSpeed, rememberSpeed, videoRates } from "./studio-speed.js";
+import { attachVideoCaptions } from "./video-captions.js";
+import { attachVideoResize } from "./studio-resize.js";
 
 const time = value => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
 
 export function attachStudioVideo(studio, czech) {
   const find = selector => studio.querySelector(selector);
   const video = find("video");
-  const track = video.textTracks[0];
   const screen = find(".studio-screen");
   const mobile = matchMedia("(max-width: 760px)");
   const contents = [...studio.querySelectorAll(".studio-chapter")];
@@ -18,9 +19,7 @@ export function attachStudioVideo(studio, czech) {
   const transcript = [...studio.querySelectorAll("[data-cue-start]")];
   const control = name => find(`[data-reader-action="${name}"]`);
   const play = control("video-play");
-  const captions = control("captions");
   const status = find("[data-video-status]");
-  const captionState = find("[data-caption-state]");
   const clock = find("[data-video-time]");
   const paintSpeed = attachSpeedMenu(studio, czech ? "cs" : "en", rate => {
     video.playbackRate = rate;
@@ -38,7 +37,6 @@ export function attachStudioVideo(studio, czech) {
   }
   let activeCue;
   let activeChapter;
-
   function paint() {
     const playing = !video.paused && !video.ended;
     studio.classList.toggle("reader-playing", playing);
@@ -47,9 +45,6 @@ export function attachStudioVideo(studio, czech) {
     play.setAttribute("aria-label", label);
     play.title = label;
     play.setAttribute("aria-pressed", String(playing));
-    const showing = track?.mode === "showing";
-    captions.setAttribute("aria-pressed", String(showing));
-    captionState.textContent = showing ? (czech ? "Zap." : "On") : (czech ? "Vyp." : "Off");
     const end = duration();
     clock.textContent = end ? time(video.currentTime) + " / " + time(end) : time(video.currentTime);
     seek.disabled = control("back").disabled = control("forward").disabled = !end;
@@ -79,11 +74,6 @@ export function attachStudioVideo(studio, czech) {
   control("back").addEventListener("click", () => { video.currentTime = Math.max(0, video.currentTime - 10); });
   control("forward").addEventListener("click", () => { video.currentTime = Math.min(duration(), video.currentTime + 10); });
   seek.addEventListener("input", () => { video.currentTime = Number(seek.value); });
-  captions.disabled = !track;
-  captions.addEventListener("click", () => {
-    track.mode = track.mode === "showing" ? "hidden" : "showing";
-    paint();
-  });
   const preferred = rememberedSpeed("video");
   if (videoRates.includes(preferred)) video.playbackRate = preferred;
   function syncSpeed() { paintSpeed(videoRates, video.playbackRate); }
@@ -96,19 +86,19 @@ export function attachStudioVideo(studio, czech) {
   for (const event of ["loadedmetadata", "durationchange", "timeupdate", "seeking", "seeked", "play", "pause", "ended"]) video.addEventListener(event, paint);
   video.addEventListener("play", () => { status.textContent = ""; });
   video.addEventListener("error", unavailable);
-  video.textTracks.addEventListener("change", paint);
   const door = studio.closest("[data-visited-door]").dataset.visitedDoor;
   for (const box of studio.querySelectorAll("[data-video-mark]")) {
     const preference = `advent-video:${door}:${box.dataset.videoMark}`;
     box.checked = stored(preference) === "1";
     box.addEventListener("change", () => stored(preference, box.checked ? "1" : "0"));
   }
-  if (track) track.mode = "showing";
+  attachVideoCaptions(studio, video, czech);
   video.controls = false;
   video.preload = "metadata";
   clock.hidden = find(".studio-video-transport").hidden = find(".studio-video-ticks").hidden = false;
   studio.classList.add("studio-enhanced");
   attachStudioView(studio, () => {});
+  attachVideoResize(studio);
   const selectTab = attachStudioTabs(studio);
   const explainerTab = find("#tab-explainer");
 

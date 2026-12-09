@@ -2,7 +2,7 @@
 
 ## What it is
 
-An engine for daily Advent calendars that run on Cloudflare Workers. Each door opens at midnight London time on its date, and the Worker refuses requests for a future day's page, summary or media until then. A day is a song, a short explainer video or an article. A song day has an interlinear Above the Line reader with line-by-line playback; a video day has captions and chapters. Each calendar has RSS and JSON Feed feeds and a downloadable calendar file, and earlier years can be shown as galleries. Two live calendars run on it: [Czech songs](https://advent.czechly.com/2026/) and [AI Vocabulary Snack Time](https://advent.semanticmachines.fyi/2026/). It is shared as a worked example, not as a supported product.
+An engine for daily Advent calendars that run on Cloudflare Workers. Each door opens at midnight London time on its date, and the Worker refuses requests for a future day's page, summary or media until then. A day is a song, a short explainer video or an article. A song day has an interlinear Above the Line reader with line-by-line playback; a video day has chapters, a transcript, captions in a band below the picture with optional word-by-word highlighting, and a video column that readers can resize. Each calendar has RSS and JSON Feed feeds and a downloadable calendar file, and earlier years can be shown as galleries. Two live calendars run on it: [Czech songs](https://advent.czechly.com/2026/) and [AI Vocabulary Snack Time](https://advent.semanticmachines.fyi/2026/). It is shared as a worked example, not as a supported product.
 
 ## Run it locally
 

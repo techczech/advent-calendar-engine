@@ -4,7 +4,7 @@ import { icon } from "../src/icons.mjs";
 import { recordingHtml, videoHtml } from "../src/media-markup.mjs";
 import { songRates, videoRates, speedLabel } from "../src/static/studio-speed.js";
 import { escape } from "../src/shared.mjs";
-import { assert, gapWordParts, imagePath, record } from "./contract.mjs";
+import { assert, gapWordParts, imagePath, record, videoCaptionCues } from "./contract.mjs";
 
 function photoCredit({ caption, credit, licence, source_url }) {
   const label = escape(credit) + " · " + escape(licence);
@@ -282,6 +282,22 @@ function speedMenu(cs, rates) {
       <p class="studio-label" aria-hidden="true">${label}</p>
       ${rates.map(rate => `<button type="button" role="menuitemradio" aria-checked="${rate === 1}" tabindex="-1"
         data-speed-rate="${rate}">${speedLabel(rate, language)}${icon("check")}</button>`).join("")}
+    </div>`;
+}
+
+function captionsMenu(cs, hasWords) {
+  const label = cs ? "Titulky" : "Captions";
+  const reason = cs ? "Načasování slov zatím není ověřeno" : "Word timings not verified yet";
+  const modes = [["off", cs ? "Vyp." : "Off"], ["on", cs ? "Zap." : "On"], ["word", cs ? "Slovo po slově" : "Word by word"]];
+  return `${transportButton("captions", label, `${icon("captions")}<span data-caption-state></span>${icon("chevron-down")}`,
+    'data-reader-captions popovertarget="studio-captions-menu" aria-haspopup="menu" aria-expanded="false"')}
+    <div id="studio-captions-menu" class="studio-speed-menu studio-captions-menu" popover role="menu" aria-label="${label}">
+      <p class="studio-label" aria-hidden="true">${label}</p>
+      ${modes.map(([mode, text]) => {
+        const unavailable = mode === "word" && !hasWords;
+        return `<button type="button" role="menuitemradio" aria-checked="${mode === "on"}" tabindex="-1" data-caption-mode="${mode}"${unavailable ? ' aria-disabled="true"' : ""}>
+        <span>${text}${mode === "word" ? `<small${unavailable ? "" : " hidden"}>${reason}</small>` : ""}</span>${icon("check")}</button>`;
+      }).join("")}
     </div>`;
 }
 
@@ -651,18 +667,10 @@ function songHtml({ song, cues, youtubeCues, vocabulary, gaps }, media, mediaUrl
 }
 
 function transcriptRows(captions, lang) {
-  const stamp = "(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d\\.\\d{3}";
-  const timing = new RegExp(`^(${stamp})[ \\t]+-->[ \\t]+(${stamp})(?:[ \\t]|$)`);
-  const seconds = time => time.split(":").reduce((sum, field) => sum * 60 + Number(field), 0);
-  return captions.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).flatMap(block => {
-    const rows = block.split("\n");
-    if (/^(NOTE(?:\s|$)|STYLE$|REGION$|\uFEFF?WEBVTT)/.test(rows[0])) return [];
-    const index = rows.findIndex(row => timing.test(row));
-    if (index < 0 || index > 1) return [];
-    const [, start, end] = timing.exec(rows[index]);
-    const textHtml = sanitizeHtml(rows.slice(index + 1).join(" "), { allowedTags: [], allowedAttributes: {} });
-    return `<button type="button" class="studio-transcript-line" data-cue-start="${seconds(start)}" data-cue-end="${seconds(end)}" lang="${lang}">
-      <time>${escape(start.split(".")[0].replace(/^00:/, ""))}</time><span>${textHtml}</span></button>`;
+  return videoCaptionCues(captions).map(({ start, end, stamp, text }) => {
+    const textHtml = sanitizeHtml(text.replace(/\n/g, " "), { allowedTags: [], allowedAttributes: {} });
+    return `<button type="button" class="studio-transcript-line" data-cue-start="${start}" data-cue-end="${end}" lang="${lang}">
+      <time>${escape(stamp.split(".")[0].replace(/^00:/, ""))}</time><span>${textHtml}</span></button>`;
   }).join("");
 }
 
@@ -690,12 +698,15 @@ function videoStudio(day, body, mediaUrl, lang, captions) {
     }).join("")}</ol>
     ${body.timedSections ? `<a class="studio-chapter-read" href="#explainer-${entries[0].section}" hidden>${cs ? "Přečíst tuto část" : "Read this part"}</a>` : ""}
   </nav>` : "";
-  const cues = transcriptRows(captions, /\.([a-z]{2})\.vtt$/i.exec(day.media.captions)?.[1] ?? lang);
+  const captionLanguage = /\.([a-z]{2})\.vtt$/i.exec(day.media.captions)?.[1] ?? lang;
+  const wordSource = day.media.captionWords ? ` data-caption-words="${mediaUrl(day.media.captionWords)}"` : "";
+  const cues = transcriptRows(captions, captionLanguage);
   return `<div class="studio-reader studio-video-day" data-studio-video>${tabs}${viewMarkup(cs, true)}<div class="studio-grid">
     <div class="studio-left">
       <section class="studio-video-panel" aria-labelledby="video-panel-title">
         <header class="studio-video-head"><h2 id="video-panel-title">${videoTitle}</h2><span data-video-time hidden>0:00</span></header>
         <div class="studio-video-strip"><div class="studio-screen">${videoHtml(day.media, mediaUrl, lang)}</div></div>
+        <div class="studio-captions" lang="${captionLanguage}" aria-hidden="true"${wordSource} hidden></div>
         <div class="studio-transport studio-video-transport" hidden>
           <input type="range" class="studio-video-scrub" min="0" max="1" step="any" value="0" data-video-seek aria-label="${cs ? "Poloha ve videu" : "Video position"}">
           <div class="reader-transport">
@@ -703,7 +714,7 @@ function videoStudio(day, body, mediaUrl, lang, captions) {
             ${transportButton("video-play", cs ? "Přehrát video" : "Play the video", `<span class="play-icon">${icon("play")}</span><span class="pause-icon">${icon("pause")}</span><span class="studio-play-label" data-video-label></span>`, 'aria-pressed="false"')}
             ${transportButton("forward", cs ? "O 10 sekund dopředu" : "Forward 10 seconds", icon("replay"))}
             <span class="studio-transport-gap"></span>
-            ${transportButton("captions", cs ? "Titulky" : "Captions", `${icon("captions")}<span data-caption-state></span>`, 'aria-pressed="true"')}
+            ${captionsMenu(cs, Boolean(day.media.captionWords))}
             ${speedMenu(cs, videoRates)}
           </div>
           <p data-video-status role="status"></p>
@@ -718,6 +729,8 @@ function videoStudio(day, body, mediaUrl, lang, captions) {
         </div>
       </section>
     </div>
+    <div class="studio-splitter" data-video-splitter role="separator" aria-orientation="vertical" tabindex="0"
+      aria-label="${cs ? "Změnit velikost videa" : "Resize video"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42" hidden></div>
     <section class="studio-pane" id="explainer" data-studio-panel role="tabpanel" aria-labelledby="tab-explainer" tabindex="0">
       ${studioReading(day, body, mediaUrl, lang, "explainer", explainer, false)}
     </section>

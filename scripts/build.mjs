@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { imageSize } from "image-size";
 import { calendarScene, scenes, sceneSvg, slotStyles } from "../src/scenes/index.mjs";
 import { dayPath, padded } from "../src/shared.mjs";
-import { assert, atFile, calendarMeta, dayFile, dayMeta, externalMeta, readSource, regularFile, sitesMeta, songGaps, songVocabulary, videoChapters, yaml } from "./contract.mjs";
+import { assert, atFile, calendarMeta, dayFile, dayMeta, externalMeta, readSource, regularFile, sitesMeta, songGaps, songVocabulary, videoCaptionWords, videoCaptionWordsFile, videoChapters, yaml } from "./contract.mjs";
 import { dayFragment, openingStanza, prepareBody, prepareSong, prepareYoutubeTimings } from "./fragments.mjs";
 
 const run = promisify(execFile);
@@ -134,11 +134,21 @@ async function loadDay(folder, calendar, day) {
       files.add(gapsFile);
     }
   }
+  const captions = media.captions ? await readSource(dayFile(folder, media.captions)) : "";
+  const wordsFile = media.captions && videoCaptionWordsFile(media.captions);
+  const wordsPath = wordsFile && dayFile(folder, wordsFile);
+  const words = wordsPath && await readSource(wordsPath).catch(error => {
+    if (error.cause?.code !== "ENOENT") throw error;
+  });
+  if (words !== undefined && wordsPath) files.add(wordsFile);
   const checked = await checkMedia(folder, media, [...files]);
+  if (words !== undefined && wordsPath) {
+    await atFile(wordsPath, () => videoCaptionWords(JSON.parse(words), captions, checked.videoDuration));
+    media.captionWords = wordsFile;
+  }
   meta.files = checked.files;
   const timedSections = chapters && await atFile(yamlPath, () =>
     videoChapters(chapters, body.sections, media.duration, checked.videoDuration));
-  const captions = meta.media.captions ? await readSource(dayFile(folder, meta.media.captions)) : "";
   const fragments = Object.fromEntries(["en", "cs"].map(lang => [
     lang, dayFragment(calendar, meta, { ...body, timedSections }, mediaUrl, song, lang, captions) + "\n",
   ]));
@@ -257,7 +267,7 @@ async function writeAssets(stage, calendars, external, sites) {
     }
   }
   await writeFile(join(assets, "scenes.css"), positions.join("\n"));
-  for (const file of ["site.js", "song.js", "studio-tabs.js", "studio-view.js", "studio-video.js", "studio-speed.js", "studio-exercises.js", "studio-gaps.js", "studio-vocabulary.js", "song-source.js", "word-timing.js", "word-popover.js", "song-video.js", "day-panel.js", "preferences.js", "picture.js"]) await copyFile(join(root, "src/static", file), join(assets, file));
+  for (const file of ["site.js", "song.js", "studio-tabs.js", "studio-view.js", "studio-video.js", "video-captions.js", "studio-speed.js", "studio-menu.js", "studio-resize.js", "studio-exercises.js", "studio-gaps.js", "studio-vocabulary.js", "song-source.js", "word-timing.js", "word-popover.js", "song-video.js", "day-panel.js", "preferences.js", "picture.js"]) await copyFile(join(root, "src/static", file), join(assets, file));
 }
 
 // Keep the existing preview command's flag as the selector for output and external calendars.

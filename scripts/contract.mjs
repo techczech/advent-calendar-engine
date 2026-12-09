@@ -158,6 +158,46 @@ export function mediaPath(value, field, extension) {
 const imageExt = /\.(?:jpe?g|webp)$/i;
 export const imagePath = (value, field) => mediaPath(value, field, imageExt);
 
+export function videoCaptionCues(captions) {
+  const stamp = "(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d\\.\\d{3}";
+  const timing = new RegExp(`^(${stamp})[ \\t]+-->[ \\t]+(${stamp})(?:[ \\t]|$)`);
+  const seconds = time => time.split(":").reduce((sum, field) => sum * 60 + Number(field), 0);
+  return captions.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).flatMap(block => {
+    const rows = block.split("\n");
+    if (/^(NOTE(?:\s|$)|STYLE$|REGION$|\uFEFF?WEBVTT)/.test(rows[0])) return [];
+    const index = rows.findIndex(row => timing.test(row));
+    if (index < 0 || index > 1) return [];
+    const [, start, end] = timing.exec(rows[index]);
+    return [{ start: seconds(start), end: seconds(end), stamp: start, text: rows.slice(index + 1).join("\n") }];
+  });
+}
+
+export const videoCaptionWordsFile = captions => captions.replace(/\.vtt$/i, ".words.json");
+
+const captionEntities = { amp: "&", lt: "<", gt: ">", lrm: "\u200e", rlm: "\u200f", nbsp: "\u00a0" };
+
+export function videoCaptionWords(words, captions, duration) {
+  assert(Array.isArray(words) && words.length > 0, "expected a non-empty array of video word timings");
+  let offset = 0;
+  for (const [index, cue] of videoCaptionCues(captions).entries()) {
+    const label = `cue ${index + 1}`;
+    const tokens = cue.text.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|lrm|rlm|nbsp);/g,
+      (_, entity) => captionEntities[entity]).match(/\S+/g) ?? [];
+    const group = words.slice(offset, offset + tokens.length);
+    assert(group.length > 0 && group.length === tokens.length &&
+      group.every((word, i) => word?.cue === index && word.w === tokens[i]), `${label} words must match the caption text`);
+    assert(Math.abs(group[0].t - cue.start) <= 0.150000001, `${label} first word must start within 150 ms of the caption start`);
+    let previousEnd = 0;
+    for (const { t, e } of group) {
+      assert(Number.isFinite(t) && Number.isFinite(e) && previousEnd <= t && t < cue.end && e > t &&
+        e <= (duration ?? Infinity), `${label} word intervals must be ordered, within the video, and start before the cue ends`);
+      previousEnd = e;
+    }
+    offset += group.length;
+  }
+  assert(offset === words.length, "video word timings include words without a matching caption cue");
+}
+
 export function videoChapters(chapters, sections, duration, videoDuration) {
   const declared = duration?.split(":").reduce((seconds, part) => seconds * 60 + Number(part), 0);
   const limit = Math.min(declared ?? Infinity, videoDuration ?? Infinity);

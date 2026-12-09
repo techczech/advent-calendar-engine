@@ -1,6 +1,6 @@
 ---
 title: Advent calendar engine patterns and decisions
-date: 2026-12-02
+date: 2026-12-09
 ---
 
 # Advent calendar engine patterns and decisions
@@ -25,7 +25,7 @@ The author supplies vocabulary and chooses distractors tied to particular lines.
 
 An article can be two Markdown paragraphs. Its first paragraph doubles as the door preview, and headings can divide a longer article into named sections. [Demo article](../content/demo-2026/days/02/body.md)
 
-A video day uses captions and a written explanation. Optional chapter times connect the corresponding headings to positions in the player. The demo uses a short generated clip to exercise the captions and chapter controls. Interface language can be set independently of the learning material. [Demo video metadata](../content/demo-2026/days/03/day.yaml) · [Video chapter contract](content-contract.md#video-chapters-v18)
+A video day uses captions and a written explanation. Optional chapter times connect the corresponding headings to positions in the player. Captions sit in their own band below the picture, so they never cover it and the page can give them padding, which the browser's own caption styling does not allow. Word-by-word highlighting is offered only where a word timing file has been supplied, and the build rejects a file that does not match the captions. Readers can widen or narrow the video column. The demo uses a short generated clip, with one tone per caption word, to exercise these controls. [Word timing contract](content-contract.md#video-word-timings-v19) Interface language can be set independently of the learning material. [Demo video metadata](../content/demo-2026/days/03/day.yaml) · [Video chapter contract](content-contract.md#video-chapters-v18)
 
 ## Test coverage
 

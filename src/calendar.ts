@@ -17,6 +17,7 @@ export interface Day extends ScheduleEntry {
     audio?: string;
     video?: string;
     captions?: string;
+    captionWords?: string;
     poster?: string;
     timing?: "audio" | "youtube";
     duration?: string;
