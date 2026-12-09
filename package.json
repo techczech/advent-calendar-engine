@@ -8,7 +8,7 @@
   "scripts": {
     "build": "ADVENT_INCLUDE_DRAFTS=0 node scripts/build.mjs",
     "build:preview": "ADVENT_INCLUDE_DRAFTS=1 node scripts/build.mjs",
-    "deploy": "npm run build && node scripts/assert-production-build.mjs && wrangler deploy",
+    "deploy": "npm run build && node scripts/assert-production-build.mjs && wrangler deploy --env=\"\"",
     "deploy:preview": "npm run build:preview && wrangler deploy --env preview",
     "check": "tsc --noEmit",
     "dev": "npm run build && wrangler dev --local",

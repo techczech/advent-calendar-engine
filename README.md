@@ -12,28 +12,42 @@ You need Node 22 (the commands below use fnm) and, for video days, FFmpeg's `ffp
 fnm exec --using=22.23.4 npm ci
 fnm exec --using=22.23.4 npm run build
 fnm exec --using=22.23.4 npm run check
-fnm exec --using=22.23.4 npm test -- --testTimeout=20000 --hookTimeout=30000
+fnm exec --using=22.23.4 npm test
 fnm exec --using=22.23.4 npm run dev
+```
+
+The browser tests need a headless Chrome shell. Without one, `npm test` skips them and can still pass. To run them, install the shell after `npm ci`, set `CHROME_HEADLESS_SHELL` to the path of its `chrome-headless-shell` program and run the tests again:
+
+```sh
+fnm exec --using=22.23.4 npx playwright-core install chromium-headless-shell
+# macOS path. On Linux, search ~/.cache/ms-playwright instead.
+export CHROME_HEADLESS_SHELL="$(find ~/Library/Caches/ms-playwright -type f -name chrome-headless-shell | sort | tail -1)"
+fnm exec --using=22.23.4 npm test
 ```
 
 ## Add a day
 
-The demo calendar in `content/demo-2026/` has three days: a song, an article and a captioned video. To add a fourth:
+The demo calendar in `content/demo-2026/` has three days: a song, an article and a captioned video. To add a fourth, which these steps make an article:
 
 1. Copy a day folder, for example `content/demo-2026/days/02`, to `content/demo-2026/days/04`.
-2. In `day.yaml`, set `day` to 4 and `date` to the start date plus three days (2026-12-04 for the demo), then change `title`, `summary` and `kind`.
+2. In `day.yaml`, set `day` to 4 and `date` to the start date plus three days (2026-12-04 for the demo), then change `title` and `summary`. Leave `kind: article` as copied.
 3. Write the article in `body.md`. Its first paragraph also appears in the door preview, so it should make sense on its own.
 4. In `content/demo-2026/calendar.yaml`, raise `days` to 4.
 5. Set `status: ready` in `day.yaml`. Only ready days open on the public schedule.
 6. Run the build command from the previous section.
 
-Song and video days take more files: `song.atl.json`, `vocab.json`, `gaps.json`, and for video a video file with captions. Every field and file is described in [docs/content-contract.md](docs/content-contract.md).
+Song and video days set a different `kind` and need more than these two files:
+
+- A song day needs `song.atl.json`. `vocab.json` (vocabulary), `gaps.json` (gap-fill exercise) and `youtube.timecodes.json` (line times for the YouTube recording) are optional. Name its recordings under `media` in `day.yaml`: a YouTube video, an audio file or both.
+- A video day needs a video file, a `.vtt` captions file and a poster image, all named under `media`. A `.words.json` file for word-by-word captions is optional.
+
+Media also needs entries under `rights`. Every field and file is described in [docs/content-contract.md](docs/content-contract.md).
 
 ## Deploy to Cloudflare
 
 In `wrangler.jsonc`, choose a Worker name for your account, add your account id, and add the routes or custom domains the calendar should answer on. The file ships with only a demo Worker name and a comment pointing to custom hostnames. `config/sites.yaml` maps calendars to hosts.
 
-`npm run deploy` builds the site and then refuses to deploy if the build is inconsistent: if days and draft markers disagree between the index and the manifest, or if an earlier-year calendar is not marked live. Drafts are not served on the normal routes. They appear only on the unlisted `/reveal/` review pages, which anyone who knows the address can open.
+`npm run deploy` deploys the top-level environment in `wrangler.jsonc` (`npm run deploy:preview` deploys `preview`). It builds the site and then refuses to deploy if the build is inconsistent: if days and draft markers disagree between the index and the manifest, or if an earlier-year calendar is not marked live. Drafts are not served on the normal routes. They appear only on the unlisted `/reveal/` review pages, which anyone who knows the address can open.
 
 ```sh
 fnm exec --using=22.23.4 npx wrangler login

@@ -9,7 +9,7 @@ import { SaxesParser } from "saxes";
 import { experimental_readRawConfig, unstable_dev } from "wrangler";
 import { checkNestedSlugs } from "../scripts/build.mjs";
 import { dayFragment, openingStanza, prepareBody, prepareSong } from "../scripts/fragments.mjs";
-import { sitesMeta, songVocabulary } from "../scripts/contract.mjs";
+import { sitesMeta, songVocabulary, videoCaptionCues, videoCaptionWords } from "../scripts/contract.mjs";
 import { guidedWord, wordTimings } from "../src/static/word-timing.js";
 
 const now = "2026-12-02T10:00:00Z";
@@ -93,15 +93,20 @@ beforeAll(async () => {
     'Warning: sample-calendar has 24 days, but scene "town-square" has 25 slots. Showing List only.\n',
   );
   worker = await start("fixture", fixtureDist);
-}, 45_000);
+});
 
 // The shared Workers are not stopped here. Wrangler's unstable_dev stop()
 // can block the event loop for over a minute once several local Workers have
 // run (seen with wrangler 4.165), which timed out the file after every test had
 // passed. The vitest fork exits after the file and its workerd children exit
 // with it.
+// Those Workers can still be writing under the scratch folder, which makes the
+// removal fail with ENOTEMPTY. Retry, and if it still fails leave the folder in
+// the ignored .wrangler directory without failing the run.
 afterAll(async () => {
-  if (scratch) await rm(scratch, { recursive: true, force: true });
+  if (scratch) await rm(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(error => {
+    console.warn("Could not remove the test scratch folder: " + error.message);
+  });
 });
 
 test("serves the open day and marks it on the front and hub", async () => {
@@ -299,7 +304,7 @@ test("keeps reader data and optional files out of locked and draft songs", async
   } finally {
     await server.stop();
   }
-}, 30_000);
+});
 
 test("shows text and help without playback controls on a song with no audio or cues", async () => {
   const page = await (await request(sample + "/2/")).text();
@@ -343,6 +348,12 @@ test("gates video word timings with the day and rewrites their URL for year and 
     expect(data.headers["content-type"]).toContain("application/json");
     expect(JSON.parse(data.body).map(word => word.w)).toEqual(["A", "dark", "screen."]);
   }
+});
+
+test("treats only the first captions block as the WebVTT header", () => {
+  const captions = "WEBVTT\n\nWEBVTT-intro\n00:00:00.000 --> 00:00:01.000\nHello\n";
+  expect(videoCaptionCues(captions).map(cue => cue.text.trim())).toEqual(["Hello"]);
+  expect(() => videoCaptionWords([{ t: 0, e: 0.5, w: "Hello", cue: 0 }], captions, 1)).not.toThrow();
 });
 
 test("rejects video word timings whose first word is over 150 ms out of sync", async () => {
@@ -410,7 +421,7 @@ test("preview binding opens doors with no-store while production ignores URL and
   expect(draft.headers.get("cache-control")).toBe("no-store");
   expect(draft.headers.get("x-robots-tag")).toBe("noindex");
   expect(await draft.text()).toContain("Draft sentinel");
-}, 30_000);
+});
 
 function demoCalendarWorker() {
   demoStarting ??= (async () => {
@@ -459,7 +470,7 @@ test("serves the demo song, article and captioned video on their opening dates",
   expect((await get(demo + "/3/video.en.words.json", afterMidnight)).status).toBe(200);
   expect(await (await get(demo + "/3/video.en.vtt", afterMidnight)).text()).toContain("A dark screen.");
   expect((await get(demo + "/3/lantern.mp4", afterMidnight, { method: "HEAD" })).status).toBe(200);
-}, 30_000);
+});
 
 test("explicit YouTube timing keeps the spoken audio and supports one-based line IDs", async () => {
   const copy = resolve(scratch, "youtube-timed");
@@ -676,7 +687,7 @@ live: true
     const result = await attempt(slug, sameHost);
     expect(result.status, result.stderr).toBe(0);
   }
-}, 30_000);
+});
 
 test("the nested slug guard covers native calendars on an all-calendars host", () => {
   const all = { calendars: "all", slugs: { archive: "sample-calendar/01" } };
@@ -761,7 +772,7 @@ test("defaults to pictures with one door per slot and offers an explicit List vi
       expect(parseXml(await art.text()).local).toBe("svg");
     }
   }
-}, 30_000);
+});
 
 test("picture doors expose only the public schedule until the gate opens", async () => {
   const path = "/long-calendar/";
@@ -1034,7 +1045,7 @@ test("the front toolbar groups switch, count and actions and keeps the descripti
     expect(body.split("<body")[1]).not.toContain(description);
     expect(body).toMatch(/class="front-toolbar"[\s\S]*class="front-count"[\s\S]*class="actions"[\s\S]*<\/header>/);
   }
-}, 30_000);
+});
 
 test("prepares standalone introductory text and named Markdown sections", () => {
   const markdown = "Intro **text**.\n\n## *About*\n\nA paragraph.\n\n### Detail\n\nMore.\n\n## Links\n\nSee [this](https://example.org).";
@@ -1313,7 +1324,7 @@ default:
   expect(frontWithNewerExternal.body.includes('class="earlier-years"')).toBe(false);
   expect((await request(sample + "/")).status).toBe(200);
   expect(await (await request(sample + "/")).text()).not.toContain('class="earlier-years"');
-}, 45_000);
+});
 
 const browserShell = process.env.CHROME_HEADLESS_SHELL;
 
@@ -1456,7 +1467,7 @@ describe.skipIf(!browserShell)("browser", () => {
       const items = page.getByRole("menuitemradio");
       await page.goto(sample + "/reveal/3/?lang=en");
       const video = page.locator("video");
-      await speed.press("Enter", { timeout: 2500 });
+      await speed.press("Enter");
       expect(await items.allTextContents()).toEqual(["0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×"]);
       const button = await speed.boundingBox();
       const menu = await page.getByRole("menu").boundingBox();
@@ -1488,7 +1499,7 @@ describe.skipIf(!browserShell)("browser", () => {
   test("offers only supported YouTube learner speeds and applies the choice", async () => {
     await withPage(async page => {
       await page.goto(sample + "/1/?lang=en");
-      await page.locator('[data-youtube-state="ready"]').waitFor({ timeout: 3500 });
+      await page.locator('[data-youtube-state="ready"]').waitFor();
       await page.locator("[data-reader-speed]").click();
       const items = page.getByRole("menuitemradio");
       expect(await items.allTextContents()).toEqual(["1×", "1.25×"]);
@@ -1531,7 +1542,7 @@ describe.skipIf(!browserShell)("browser", () => {
       await seek(0.09);
       await choose("Word by word");
       await expect.poll(() => control.textContent()).toBe("Word by word");
-      await expect.poll(() => highlight.textContent({ timeout: 500 })).toBe("dark");
+      await expect.poll(() => highlight.textContent()).toBe("dark");
       expect(await captions.textContent()).toBe("A dark screen.");
       const wordButton = await button.boundingBox();
       const speedButton = await page.locator("[data-reader-speed]").boundingBox();
@@ -1539,7 +1550,7 @@ describe.skipIf(!browserShell)("browser", () => {
       await seek(0.115);
       await expect.poll(() => highlight.count()).toBe(0);
       await seek(0.15);
-      await expect.poll(() => highlight.textContent({ timeout: 500 })).toBe("screen.");
+      await expect.poll(() => highlight.textContent()).toBe("screen.");
       await page.reload();
       await expect.poll(() => control.textContent()).toBe("Word by word");
       await choose("Off");
@@ -1558,7 +1569,7 @@ describe.skipIf(!browserShell)("browser", () => {
     await withPage(async page => {
       await page.addInitScript(() => localStorage.setItem("advent-video-captions", "word"));
       await page.route("**/video.en.words.json", route => route.fulfill({ status: 404 }));
-      const missing = page.waitForResponse(response => response.url().endsWith("/video.en.words.json"), { timeout: 2500 });
+      const missing = page.waitForResponse(response => response.url().endsWith("/video.en.words.json"));
       await page.goto(sample + "/reveal/3/?lang=en");
       expect((await missing).status()).toBe(404);
       const control = page.locator("[data-caption-state]");
@@ -1618,7 +1629,7 @@ describe.skipIf(!browserShell)("browser", () => {
       await openVideo();
       const chapters = page.locator("[data-chapter-start]");
       const video = page.locator("video");
-      await expect.poll(() => chapters.first().getAttribute("aria-current", { timeout: 1000 })).toBe("true");
+      await expect.poll(() => chapters.first().getAttribute("aria-current")).toBe("true");
       await chapters.last().evaluate(link => {
         link.addEventListener("click", () => {
           link.dataset.seekResult = document.querySelector("video").currentTime;
@@ -1649,7 +1660,7 @@ describe.skipIf(!browserShell)("browser", () => {
       await page.locator("[data-focus-tools]").waitFor();
       expect(await chip.count()).toBe(0);
       await page.goto(sample + "/reveal/1/?lang=en#one-line");
-      await chip.waitFor({ timeout: 3000 });
+      await chip.waitFor();
       expect(await page.locator("[data-focus-step]:visible").allTextContents()).toEqual([
         "Czech only", "With word meanings", "With the line’s meaning", "Fill the gaps",
       ]);
@@ -1665,7 +1676,7 @@ describe.skipIf(!browserShell)("browser", () => {
       await page.addInitScript(() => { Math.random = () => 0; });
       await page.goto(sample + "/1/?lang=en#one-line");
       const chip = page.getByRole("button", { name: "Fill the gaps", exact: true });
-      await chip.click({ timeout: 3000 });
+      await chip.click();
       const card = page.locator(".song-line.is-selected");
       const [first, second] = [1, 2].map(number => card.getByRole("group", { name: "Gap " + number }));
       expect(await first.locator("[data-gap-choice]").allTextContents()).toEqual(["Déšť", "Mráz", "Sníh"]);
@@ -1695,7 +1706,7 @@ describe.skipIf(!browserShell)("browser", () => {
     await withPage(async page => {
       await page.goto(sample + "/1/?lang=en#exercises");
       const panel = page.getByRole("tabpanel");
-      await panel.getByRole("button", { name: "Fill the gaps", exact: true }).click({ timeout: 3000 });
+      await panel.getByRole("button", { name: "Fill the gaps", exact: true }).click();
       const score = panel.locator(".studio-gap-score");
       expect(await score.textContent()).toBe("0 of 2 right first time");
       await panel.getByRole("button", { name: "Sníh", exact: true }).click();
@@ -1757,11 +1768,11 @@ describe.skipIf(!browserShell)("browser", () => {
         expect(await jump.isVisible(), `jump visible at ${width}`).toBe(true);
         expect(await jump.getAttribute("aria-pressed")).toBe(null);
         await jump.click();
-        await expect.poll(() => full.evaluate(node => { const pane = document.querySelector("[data-lyrics-scroll]").getBoundingClientRect(); const r = node.getBoundingClientRect(); return r.top >= Math.max(0, pane.top) - 1 && r.top < Math.min(innerHeight, pane.bottom) - 40; }), { timeout: 3000 }).toBe(true);
+        await expect.poll(() => full.evaluate(node => { const pane = document.querySelector("[data-lyrics-scroll]").getBoundingClientRect(); const r = node.getBoundingClientRect(); return r.top >= Math.max(0, pane.top) - 1 && r.top < Math.min(innerHeight, pane.bottom) - 40; })).toBe(true);
         expect(await full.evaluate(node => node.classList.contains("is-arrived"))).toBe(true);
         expect(await page.evaluate(() => document.activeElement?.id)).toBe("studio-translation-title");
         await page.getByRole("button", { name: "Back to the lyrics", exact: true }).click();
-        await expect.poll(() => page.locator(".atl").evaluate(node => { const pane = document.querySelector("[data-lyrics-scroll]").getBoundingClientRect(); const r = node.getBoundingClientRect(); return r.top >= Math.max(0, pane.top) - 1 && r.top < Math.min(innerHeight, pane.bottom) - 40; }), { timeout: 3000 }).toBe(true);
+        await expect.poll(() => page.locator(".atl").evaluate(node => { const pane = document.querySelector("[data-lyrics-scroll]").getBoundingClientRect(); const r = node.getBoundingClientRect(); return r.top >= Math.max(0, pane.top) - 1 && r.top < Math.min(innerHeight, pane.bottom) - 40; })).toBe(true);
         expect(await page.evaluate(() => Object.keys(localStorage).filter(key => /translation/i.test(key)))).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       }
@@ -1882,7 +1893,7 @@ describe.skipIf(!browserShell)("browser", () => {
       await pressed(marker.nth(0), false);
       await pressed(main, false);
     }, { server: await demoCalendarWorker(), playableYoutube: true });
-  }, 30_000);
+  });
 
   test("YouTube highlights the first word before each line without advancing the active line", async () => {
     await withPage(async page => {
@@ -1929,7 +1940,7 @@ describe.skipIf(!browserShell)("browser", () => {
       const marked = page.locator(".words .is-reading");
       await page.locator('[data-reader-action="loop"]').click();
       await page.locator('[data-reader-action="replay"]').click();
-      await marked.waitFor({ timeout: 3000 });
+      await marked.waitFor();
       await page.evaluate(time => window.seekFixtureRecording(time), end - 0.1);
       const lastWord = page.locator("#lyric-line-1 .words [data-reader-word]").last();
       await expect.poll(() => lastWord.getAttribute("class")).toContain("is-reading");
@@ -1938,9 +1949,9 @@ describe.skipIf(!browserShell)("browser", () => {
       const gap = await page.waitForFunction(() => window.fixtureRecordingPaused() && ({
         marked: document.querySelectorAll(".words .is-reading").length,
         playing: document.querySelector('[data-reader-action="play"]').getAttribute("aria-pressed"),
-      }), null, { timeout: 3000 });
+      }));
       expect(await gap.jsonValue()).toEqual({ marked: 0, playing: "true" });
-      await marked.waitFor({ timeout: 3000 });
+      await marked.waitFor();
     }, { server: await demoCalendarWorker(), playableYoutube: true });
   });
 
@@ -1988,7 +1999,7 @@ describe.skipIf(!browserShell)("browser", () => {
           await page.goto("about:blank");
           await page.goto(`${sample}/${day}/?lang=en#${hash}`);
           const selected = page.getByRole("tab", { name, exact: true, selected: true });
-          await selected.waitFor({ timeout: 4000 });
+          await selected.waitFor();
           expect(await selected.getAttribute("data-studio-tab")).toBe(hash);
           const panel = page.getByRole("tabpanel");
           expect(await panel.getAttribute("aria-labelledby")).toBe("tab-" + hash);
@@ -1999,7 +2010,7 @@ describe.skipIf(!browserShell)("browser", () => {
         }
       }
     });
-  }, 30_000);
+  });
 
   test("requests YouTube only after an open song page or popup appears", async () => {
     await withPage(async (page, requests) => {
@@ -2029,5 +2040,5 @@ describe.skipIf(!browserShell)("browser", () => {
       await popup.locator(iframe).waitFor();
       await expect.poll(() => requests.slice()).toEqual([apiRequest, embedRequest, apiRequest, embedRequest]);
     });
-  }, 30_000);
+  });
 });

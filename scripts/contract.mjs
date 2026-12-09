@@ -162,9 +162,11 @@ export function videoCaptionCues(captions) {
   const stamp = "(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d\\.\\d{3}";
   const timing = new RegExp(`^(${stamp})[ \\t]+-->[ \\t]+(${stamp})(?:[ \\t]|$)`);
   const seconds = time => time.split(":").reduce((sum, field) => sum * 60 + Number(field), 0);
-  return captions.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).flatMap(block => {
+  return captions.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).flatMap((block, position) => {
     const rows = block.split("\n");
-    if (/^(NOTE(?:\s|$)|STYLE$|REGION$|\uFEFF?WEBVTT)/.test(rows[0])) return [];
+    // Only the first block is the header; a later cue may have an identifier that starts with WEBVTT.
+    if (position === 0 && /^\uFEFF?WEBVTT(?:[ \t]|$)/.test(rows[0])) return [];
+    if (/^(NOTE(?:\s|$)|STYLE$|REGION$)/.test(rows[0])) return [];
     const index = rows.findIndex(row => timing.test(row));
     if (index < 0 || index > 1) return [];
     const [, start, end] = timing.exec(rows[index]);
