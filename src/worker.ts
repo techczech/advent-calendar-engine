@@ -129,7 +129,7 @@ export async function handleRequest(request: Request, env: Env, now: Date): Prom
     const { calendar, description, image, locked, embed, frame } = options;
     const theme = url.searchParams.get("theme");
     const headers = new Headers({
-      "content-security-policy": `default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://www.youtube.com; frame-src https://www.youtube-nocookie.com${frame ? " " + frame : ""}; img-src 'self' https://i.ytimg.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com`,
+      "content-security-policy": `default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://www.youtube.com https://static.cloudflareinsights.com; frame-src https://www.youtube-nocookie.com${frame ? " " + frame : ""}; img-src 'self' https://i.ytimg.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com`,
       "referrer-policy": "strict-origin-when-cross-origin",
     });
     return response(pages.page(title, body, {
